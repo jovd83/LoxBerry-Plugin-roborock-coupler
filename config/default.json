@@ -1,0 +1,39 @@
+{
+  "enabled": false,
+  "demo_mode": false,
+  "integration_mode": "standalone",
+  "poll_interval_seconds": 30,
+  "timeout_seconds": 15,
+  "command_mode": "safe",
+  "roborock": {
+    "email": "",
+    "region": "auto",
+    "discovered_devices": [],
+    "auth": {
+      "method": "email_code",
+      "base_url": "",
+      "user_data": {},
+      "rruid": "",
+      "authenticated_at": 0
+    }
+  },
+  "mqtt": {
+    "use_loxberry_broker": true,
+    "host": "localhost",
+    "port": 1883,
+    "username": "",
+    "password": "",
+    "topic_prefix": "roborock-coupler",
+    "register_mqtt_subscription": true
+  },
+  "devices": [
+    {
+      "id": "main",
+      "name": "Main vacuum",
+      "group": "all",
+      "enabled": true,
+      "default_topic_id": "main"
+    }
+  ],
+  "plans": []
+}

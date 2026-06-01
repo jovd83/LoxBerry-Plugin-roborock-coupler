@@ -1,0 +1,404 @@
+<div class="container-fluid" style="padding-top: 10px;">
+
+  <TMPL_IF NAME="SAVED">
+    <div class="alert alert-success" role="alert">
+      <i class="fas fa-check-circle"></i>
+      Configuration saved. The daemon restart was requested.
+    </div>
+  </TMPL_IF>
+  <TMPL_IF NAME="AUTH_MESSAGE">
+    <div class="alert alert-success" role="alert">
+      <i class="fas fa-check-circle"></i>
+      <TMPL_VAR NAME="AUTH_MESSAGE" ESCAPE=HTML>
+    </div>
+  </TMPL_IF>
+  <TMPL_IF NAME="ERROR">
+    <div class="alert alert-danger" role="alert">
+      <i class="fas fa-exclamation-triangle"></i>
+      <TMPL_VAR NAME="ERROR" ESCAPE=HTML>
+    </div>
+  </TMPL_IF>
+
+  <div class="panel panel-default">
+    <div class="panel-heading">
+      <h3 class="panel-title">
+        <TMPL_VAR NAME="TITLE" ESCAPE=HTML>
+        <small class="pull-right text-muted">v<TMPL_VAR NAME="VERSION" ESCAPE=HTML></small>
+      </h3>
+    </div>
+    <div class="panel-body">
+      <p>
+        <strong>Daemon:</strong>
+        <TMPL_IF NAME="DAEMON_RUNNING">
+          <span class="label label-success"><TMPL_VAR NAME="DAEMON_STATE" ESCAPE=HTML></span>
+        <TMPL_ELSE>
+          <TMPL_IF NAME="ENABLED">
+            <span class="label label-warning"><TMPL_VAR NAME="DAEMON_STATE" ESCAPE=HTML></span>
+          <TMPL_ELSE>
+            <span class="label label-default"><TMPL_VAR NAME="DAEMON_STATE" ESCAPE=HTML></span>
+          </TMPL_IF>
+        </TMPL_IF>
+        &nbsp;
+        <strong>Log:</strong>
+        <code><TMPL_VAR NAME="LOG_PATH" ESCAPE=HTML></code>
+        (<TMPL_VAR NAME="LOG_SIZE" ESCAPE=HTML> bytes)
+      </p>
+      <TMPL_IF NAME="LAST_STATUS">
+        <p>
+          <strong>Last daemon status:</strong>
+          <code><TMPL_VAR NAME="LAST_STATUS" ESCAPE=HTML></code>
+          <TMPL_IF NAME="LAST_STATUS_AT">
+            <span class="text-muted">at <TMPL_VAR NAME="LAST_STATUS_AT" ESCAPE=HTML></span>
+          </TMPL_IF>
+        </p>
+      </TMPL_IF>
+      <TMPL_IF NAME="LAST_ERROR">
+        <p>
+          <strong>Last error:</strong>
+          <span class="text-danger"><TMPL_VAR NAME="LAST_ERROR" ESCAPE=HTML></span>
+        </p>
+      </TMPL_IF>
+    </div>
+  </div>
+
+  <form method="post" action="<TMPL_VAR NAME="SELF_URL" ESCAPE=HTML>" class="form-horizontal" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="<TMPL_VAR NAME="CSRF_TOKEN" ESCAPE=HTML>">
+
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fas fa-robot"></i> Roborock account</h3>
+      </div>
+      <div class="panel-body">
+
+        <div class="form-group">
+          <label for="enabled" class="col-sm-3 control-label">Enabled</label>
+          <div class="col-sm-9">
+            <label class="checkbox-inline">
+              <input type="checkbox" name="enabled" id="enabled" value="1" <TMPL_IF NAME="ENABLED">checked</TMPL_IF>>
+              Run daemon and publish MQTT topics
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="demo_mode" class="col-sm-3 control-label">Demo mode</label>
+          <div class="col-sm-9">
+            <label class="checkbox-inline">
+              <input type="checkbox" name="demo_mode" id="demo_mode" value="1" <TMPL_IF NAME="DEMO_MODE">checked</TMPL_IF>>
+              Publish sandbox data without logging into Roborock
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="integration_mode" class="col-sm-3 control-label">Integration mode</label>
+          <div class="col-sm-9">
+            <label class="radio-inline">
+              <input type="radio" name="integration_mode" value="standalone" <TMPL_IF NAME="INTEGRATION_STANDALONE">checked</TMPL_IF>>
+              Standalone Roborock API
+            </label>
+            <label class="radio-inline">
+              <input type="radio" name="integration_mode" value="ha-assisted" <TMPL_IF NAME="INTEGRATION_HA">checked</TMPL_IF>>
+              Home Assistant assisted
+            </label>
+            <label class="radio-inline">
+              <input type="radio" name="integration_mode" value="adapter" <TMPL_IF NAME="INTEGRATION_ADAPTER">checked</TMPL_IF>>
+              External adapter
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="roborock_email" class="col-sm-3 control-label">Roborock email</label>
+          <div class="col-sm-9">
+            <div class="input-group">
+              <input type="text" class="form-control" name="roborock_email" id="roborock_email"
+                     value="<TMPL_VAR NAME="ROBOROCK_EMAIL" ESCAPE=HTML>" autocomplete="off">
+              <span class="input-group-btn">
+                <button type="submit" name="request_code" value="1" class="btn btn-default">
+                  <i class="fas fa-envelope"></i> Send code
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="roborock_verify_code" class="col-sm-3 control-label">Email code</label>
+          <div class="col-sm-9">
+            <div class="input-group">
+              <input type="text" class="form-control" name="roborock_verify_code" id="roborock_verify_code"
+                     autocomplete="one-time-code" inputmode="numeric">
+              <span class="input-group-btn">
+                <button type="submit" name="verify_code" value="1" class="btn btn-success">
+                  <i class="fas fa-check"></i> Verify
+                </button>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="roborock_region" class="col-sm-3 control-label">Region</label>
+          <div class="col-sm-9">
+            <label class="radio-inline">
+              <input type="radio" name="roborock_region" value="auto" <TMPL_IF NAME="REGION_AUTO">checked</TMPL_IF>>
+              auto
+            </label>
+            <label class="radio-inline">
+              <input type="radio" name="roborock_region" value="US" <TMPL_IF NAME="REGION_US">checked</TMPL_IF>>
+              US
+            </label>
+            <label class="radio-inline">
+              <input type="radio" name="roborock_region" value="EU" <TMPL_IF NAME="REGION_EU">checked</TMPL_IF>>
+              EU
+            </label>
+            <label class="radio-inline">
+              <input type="radio" name="roborock_region" value="RU" <TMPL_IF NAME="REGION_RU">checked</TMPL_IF>>
+              RU
+            </label>
+            <label class="radio-inline">
+              <input type="radio" name="roborock_region" value="CN" <TMPL_IF NAME="REGION_CN">checked</TMPL_IF>>
+              CN
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="col-sm-3 control-label">Login status</label>
+          <div class="col-sm-9">
+            <TMPL_IF NAME="ROBOROCK_AUTH_VERIFIED">
+              <span class="label label-success">verified</span>
+              <TMPL_IF NAME="ROBOROCK_AUTH_AT">
+                <span class="text-muted">since <TMPL_VAR NAME="ROBOROCK_AUTH_AT" ESCAPE=HTML></span>
+              </TMPL_IF>
+              <TMPL_IF NAME="ROBOROCK_BASE_URL">
+                <span class="text-muted">via <code><TMPL_VAR NAME="ROBOROCK_BASE_URL" ESCAPE=HTML></code></span>
+              </TMPL_IF>
+            <TMPL_ELSE>
+              <span class="label label-warning">verification required</span>
+              <TMPL_IF NAME="ROBOROCK_AUTH_PENDING">
+                <span class="text-muted">code requested <TMPL_VAR NAME="ROBOROCK_AUTH_PENDING_AT" ESCAPE=HTML></span>
+              </TMPL_IF>
+            </TMPL_IF>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="command_mode" class="col-sm-3 control-label">Commands</label>
+          <div class="col-sm-9">
+            <label class="radio-inline">
+              <input type="radio" name="command_mode" value="monitor-only" <TMPL_IF NAME="COMMAND_MONITOR">checked</TMPL_IF>>
+              Monitor only
+            </label>
+            <label class="radio-inline">
+              <input type="radio" name="command_mode" value="safe" <TMPL_IF NAME="COMMAND_SAFE">checked</TMPL_IF>>
+              Safe commands
+            </label>
+            <label class="radio-inline">
+              <input type="radio" name="command_mode" value="full" <TMPL_IF NAME="COMMAND_FULL">checked</TMPL_IF>>
+              Full commands
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="poll_interval_seconds" class="col-sm-3 control-label">Poll interval</label>
+          <div class="col-sm-9">
+            <div class="input-group" style="max-width: 220px;">
+              <input type="number" class="form-control" name="poll_interval_seconds" id="poll_interval_seconds"
+                     value="<TMPL_VAR NAME="POLL_INTERVAL_SECONDS" ESCAPE=HTML>" min="10" max="3600" step="5">
+              <span class="input-group-addon">seconds</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="timeout_seconds" class="col-sm-3 control-label">Timeout</label>
+          <div class="col-sm-9">
+            <div class="input-group" style="max-width: 220px;">
+              <input type="number" class="form-control" name="timeout_seconds" id="timeout_seconds"
+                     value="<TMPL_VAR NAME="TIMEOUT_SECONDS" ESCAPE=HTML>" min="5" max="120" step="1">
+              <span class="input-group-addon">seconds</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fas fa-paper-plane"></i> MQTT broker</h3>
+      </div>
+      <div class="panel-body">
+
+        <div class="form-group">
+          <label for="use_loxberry_mqtt" class="col-sm-3 control-label">Broker</label>
+          <div class="col-sm-9">
+            <label class="checkbox-inline">
+              <input type="checkbox" name="use_loxberry_mqtt" id="use_loxberry_mqtt" value="1"
+                     <TMPL_IF NAME="USE_LOXBERRY_MQTT">checked</TMPL_IF>>
+              Use the built-in LoxBerry MQTT broker
+              <TMPL_IF NAME="LB_MQTT_AVAILABLE">
+                <small class="text-muted">
+                  auto-discovered:
+                  <code><TMPL_VAR NAME="LB_MQTT_HOST" ESCAPE=HTML>:<TMPL_VAR NAME="LB_MQTT_PORT" ESCAPE=HTML></code>
+                  <TMPL_IF NAME="LB_MQTT_USER"> as <code><TMPL_VAR NAME="LB_MQTT_USER" ESCAPE=HTML></code></TMPL_IF>
+                </small>
+              </TMPL_IF>
+            </label>
+          </div>
+        </div>
+
+        <fieldset id="manual_broker_fields">
+          <div class="form-group">
+            <label for="mqtt_host" class="col-sm-3 control-label">Broker host</label>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" name="mqtt_host" id="mqtt_host"
+                     value="<TMPL_VAR NAME="MQTT_HOST" ESCAPE=HTML>">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="mqtt_port" class="col-sm-3 control-label">Broker port</label>
+            <div class="col-sm-9">
+              <input type="number" class="form-control" name="mqtt_port" id="mqtt_port"
+                     value="<TMPL_VAR NAME="MQTT_PORT" ESCAPE=HTML>" min="1" max="65535"
+                     style="max-width: 150px;">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="mqtt_username" class="col-sm-3 control-label">Broker username</label>
+            <div class="col-sm-9">
+              <input type="text" class="form-control" name="mqtt_username" id="mqtt_username"
+                     value="<TMPL_VAR NAME="MQTT_USERNAME" ESCAPE=HTML>" autocomplete="off">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="mqtt_password" class="col-sm-3 control-label">Broker password</label>
+            <div class="col-sm-9">
+              <input type="password" class="form-control" name="mqtt_password" id="mqtt_password"
+                     placeholder="<TMPL_IF NAME="MQTT_PASSWORD_SET">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull; (leave blank to keep)<TMPL_ELSE>Enter password</TMPL_IF>"
+                     autocomplete="new-password">
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="form-group">
+          <label for="mqtt_topic_prefix" class="col-sm-3 control-label">Topic prefix</label>
+          <div class="col-sm-9">
+            <input type="text" class="form-control" name="mqtt_topic_prefix" id="mqtt_topic_prefix"
+                   value="<TMPL_VAR NAME="MQTT_TOPIC_PREFIX" ESCAPE=HTML>" style="max-width: 250px;">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="col-sm-offset-3 col-sm-9">
+            <label class="checkbox-inline">
+              <input type="checkbox" name="register_mqtt_subscription" id="register_mqtt_subscription" value="1"
+                     <TMPL_IF NAME="REGISTER_MQTT_SUB">checked</TMPL_IF>>
+              Auto-register topic prefix with the LoxBerry MQTT Gateway
+            </label>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fas fa-layer-group"></i> Vacuum fleet</h3>
+      </div>
+      <div class="panel-body">
+        <input type="hidden" name="device_count" value="<TMPL_VAR NAME="DEVICE_COUNT" ESCAPE=HTML>">
+        <TMPL_IF NAME="HAS_DEVICES">
+          <div class="table-responsive">
+            <table class="table table-striped table-condensed">
+              <thead>
+                <tr>
+                  <th style="width: 70px;">Use</th>
+                  <th>Discovered device</th>
+                  <th style="width: 190px;">Topic id</th>
+                  <th style="width: 220px;">Name</th>
+                  <th style="width: 160px;">Group</th>
+                </tr>
+              </thead>
+              <tbody>
+                <TMPL_LOOP NAME="DEVICES">
+                  <tr>
+                    <td>
+                      <input type="checkbox" name="device_enabled_<TMPL_VAR NAME="INDEX" ESCAPE=HTML>" value="1"
+                             <TMPL_IF NAME="ENABLED">checked</TMPL_IF>>
+                    </td>
+                    <td>
+                      <input type="hidden" name="device_source_id_<TMPL_VAR NAME="INDEX" ESCAPE=HTML>"
+                             value="<TMPL_VAR NAME="SOURCE_ID" ESCAPE=HTML>">
+                      <input type="hidden" name="device_default_topic_id_<TMPL_VAR NAME="INDEX" ESCAPE=HTML>"
+                             value="<TMPL_VAR NAME="DEFAULT_TOPIC_ID" ESCAPE=HTML>">
+                      <input type="hidden" name="device_model_<TMPL_VAR NAME="INDEX" ESCAPE=HTML>"
+                             value="<TMPL_VAR NAME="MODEL" ESCAPE=HTML>">
+                      <strong><TMPL_VAR NAME="ROW_LABEL" ESCAPE=HTML></strong>
+                      <TMPL_IF NAME="DISCOVERED">
+                        <span class="label label-info">discovered</span>
+                      <TMPL_ELSE>
+                        <span class="label label-default">manual</span>
+                      </TMPL_IF>
+                    </td>
+                    <td>
+                      <input type="text" class="form-control input-sm"
+                             name="device_id_<TMPL_VAR NAME="INDEX" ESCAPE=HTML>"
+                             value="<TMPL_VAR NAME="TOPIC_ID" ESCAPE=HTML>">
+                    </td>
+                    <td>
+                      <input type="text" class="form-control input-sm"
+                             name="device_name_<TMPL_VAR NAME="INDEX" ESCAPE=HTML>"
+                             value="<TMPL_VAR NAME="NAME" ESCAPE=HTML>">
+                    </td>
+                    <td>
+                      <input type="text" class="form-control input-sm"
+                             name="device_group_<TMPL_VAR NAME="INDEX" ESCAPE=HTML>"
+                             value="<TMPL_VAR NAME="GROUP" ESCAPE=HTML>">
+                    </td>
+                  </tr>
+                </TMPL_LOOP>
+              </tbody>
+            </table>
+          </div>
+        <TMPL_ELSE>
+          <div class="alert alert-info">
+            Verify the Roborock account, then refresh devices.
+          </div>
+        </TMPL_IF>
+        <button type="submit" name="refresh_devices" value="1" class="btn btn-default">
+          <i class="fas fa-sync-alt"></i> Refresh devices
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="col-sm-offset-3 col-sm-9">
+        <button type="submit" name="save" value="1" class="btn btn-primary">
+          <i class="fas fa-save"></i> Save and restart daemon
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <script>
+    (function () {
+      var cb = document.getElementById('use_loxberry_mqtt');
+      var fs = document.getElementById('manual_broker_fields');
+      if (!cb || !fs) return;
+      function sync() { fs.style.display = cb.checked ? 'none' : ''; }
+      cb.addEventListener('change', sync);
+      sync();
+    })();
+  </script>
+  <TMPL_IF NAME="CODE_REQUESTED">
+    <script>
+      window.setTimeout(function () {
+        window.alert('Verification code requested. Please check your email inbox for the Roborock code.');
+      }, 0);
+    </script>
+  </TMPL_IF>
+</div>

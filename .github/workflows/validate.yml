@@ -1,0 +1,119 @@
+name: Validate Plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate plugin.cfg
+        run: |
+          python3 - <<'EOF'
+          import configparser, sys
+          cfg = configparser.ConfigParser()
+          cfg.read('plugin.cfg')
+          required = {
+              'PLUGIN': ['VERSION', 'NAME', 'FOLDER', 'TITLE', 'INTERFACE'],
+              'AUTHOR': ['NAME'],
+              'SYSTEM': ['LB_MINIMUM'],
+          }
+          errors = []
+          for section, fields in required.items():
+              if not cfg.has_section(section):
+                  errors.append(f'Missing section [{section}]')
+                  continue
+              for field in fields:
+                  if not cfg.get(section, field, fallback='').strip():
+                      errors.append(f'[{section}] {field} is empty or missing')
+          if errors:
+              print('\n'.join(errors))
+              sys.exit(1)
+          print(f"plugin.cfg OK — version {cfg.get('PLUGIN', 'VERSION')}")
+          EOF
+
+      - name: Validate release.cfg
+        run: |
+          python3 - <<'EOF'
+          import configparser, sys
+          cfg = configparser.ConfigParser()
+          cfg.read('release.cfg')
+          if not cfg.has_section('AUTOUPDATE'):
+              print('Missing [AUTOUPDATE] section in release.cfg')
+              sys.exit(1)
+          version = cfg.get('AUTOUPDATE', 'VERSION', fallback='').strip()
+          url = cfg.get('AUTOUPDATE', 'ARCHIVEURL', fallback='').strip()
+          if not version:
+              print('release.cfg VERSION is empty')
+              sys.exit(1)
+          if not url.startswith('https://'):
+              print(f'release.cfg ARCHIVEURL is not an HTTPS URL: {url!r}')
+              sys.exit(1)
+          print(f"release.cfg OK — version {version}")
+          EOF
+
+      - name: Check version consistency
+        run: |
+          python3 - <<'EOF'
+          import configparser, re, sys
+          cfg = configparser.ConfigParser()
+          cfg.read('plugin.cfg')
+          plugin_version = cfg.get('PLUGIN', 'VERSION', fallback='').strip()
+          rel = configparser.ConfigParser()
+          rel.read('release.cfg')
+          release_version = rel.get('AUTOUPDATE', 'VERSION', fallback='').strip()
+
+          errors = []
+
+          with open('bin/roborock-coupler.py') as f:
+              content = f.read()
+          m = re.search(r'^VERSION\s*=\s*["\']([^"\']+)["\']', content, re.MULTILINE)
+          py_ver = m.group(1) if m else 'not found'
+          if py_ver != plugin_version:
+              errors.append(f'roborock-coupler.py VERSION ({py_ver}) != plugin.cfg ({plugin_version})')
+
+          with open('webfrontend/htmlauth/index.cgi') as f:
+              content = f.read()
+          m = re.search(r'my\s+\$version\s*=\s*["\']([^"\']+)["\']', content)
+          cgi_ver = m.group(1) if m else 'not found'
+          if cgi_ver != plugin_version:
+              errors.append(f'index.cgi $version ({cgi_ver}) != plugin.cfg ({plugin_version})')
+
+          if release_version and release_version != plugin_version:
+              errors.append(f'release.cfg VERSION ({release_version}) != plugin.cfg ({plugin_version})')
+
+          if errors:
+              print('\n'.join(errors))
+              sys.exit(1)
+          print(f"Version consistency OK — {plugin_version}")
+          EOF
+
+      - name: Validate required file structure
+        run: |
+          missing=()
+          for f in \
+            plugin.cfg \
+            release.cfg \
+            CHANGELOG.md \
+            LICENSE \
+            README.md \
+            bin/roborock-coupler.py \
+            bin/requirements-roborock.txt \
+            webfrontend/htmlauth/index.cgi \
+            templates/settings.html \
+            config/default.json \
+            daemon/daemon \
+            preinstall.sh \
+            postinstall.sh; do
+            [ -f "$f" ] || missing+=("$f")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "Missing required files:"
+            printf '  %s\n' "${missing[@]}"
+            exit 1
+          fi
+          echo "File structure OK"

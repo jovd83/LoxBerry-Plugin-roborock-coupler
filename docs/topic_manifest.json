@@ -1,0 +1,53 @@
+{
+  "prefix": "roborock-coupler",
+  "health_topics": [
+    "roborock-coupler/_status",
+    "roborock-coupler/_device_count",
+    "roborock-coupler/_last_poll_epoch",
+    "roborock-coupler/_active_count",
+    "roborock-coupler/_any_error",
+    "roborock-coupler/_all_docked",
+    "roborock-coupler/_last_error"
+  ],
+  "fleet_topics": [
+    "roborock-coupler/_fleet/command_result"
+  ],
+  "fleet_commands": [
+    "roborock-coupler/_fleet/set/pause_all",
+    "roborock-coupler/_fleet/set/dock_all",
+    "roborock-coupler/_fleet/set/run_plan"
+  ],
+  "devices": [
+    {
+      "id": "main",
+      "topics": [
+        "roborock-coupler/main/state",
+        "roborock-coupler/main/name",
+        "roborock-coupler/main/group",
+        "roborock-coupler/main/battery",
+        "roborock-coupler/main/error_code",
+        "roborock-coupler/main/error_text",
+        "roborock-coupler/main/dock_status",
+        "roborock-coupler/main/fan_power",
+        "roborock-coupler/main/water_box_mode",
+        "roborock-coupler/main/clean_area_m2",
+        "roborock-coupler/main/clean_time_min",
+        "roborock-coupler/main/main_brush_left_h",
+        "roborock-coupler/main/side_brush_left_h",
+        "roborock-coupler/main/filter_left_h",
+        "roborock-coupler/main/sensor_dirty_left_h",
+        "roborock-coupler/main/last_update_epoch",
+        "roborock-coupler/main/api_latency_ms",
+        "roborock-coupler/main/command_result"
+      ],
+      "commands": [
+        "roborock-coupler/main/set/start",
+        "roborock-coupler/main/set/pause",
+        "roborock-coupler/main/set/stop",
+        "roborock-coupler/main/set/dock",
+        "roborock-coupler/main/set/locate",
+        "roborock-coupler/main/set/fan_power"
+      ]
+    }
+  ]
+}
