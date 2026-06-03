@@ -1,15 +1,25 @@
 #!/bin/bash
 set -eu
 
+# PLUGIN_FOLDER: the actual directory name LoxBerry installed the plugin under.
+# Derived from $0 so that a suffix like _e6a is picked up automatically.
+# Falls back to "roborock-coupler" when invoked as ./daemon/daemon in dev/test.
+_self="$(basename "$0")"
+PLUGIN_FOLDER="${_self:-roborock-coupler}"
+case "$PLUGIN_FOLDER" in daemon) PLUGIN_FOLDER="roborock-coupler" ;; esac
+unset _self
+
+# PLUGINNAME: canonical script/config name, always without any LoxBerry suffix.
 PLUGINNAME="roborock-coupler"
+
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 DERIVED_LBHOMEDIR="$(dirname "$(dirname "$(dirname "$SCRIPT_DIR")")")"
 LBHOMEDIR="${LBHOMEDIR:-$DERIVED_LBHOMEDIR}"
 DAEMON_USER="loxberry"
-BINDIR="${LBHOMEDIR}/bin/plugins/${PLUGINNAME}"
-DATADIR="${LBHOMEDIR}/data/plugins/${PLUGINNAME}"
+BINDIR="${LBHOMEDIR}/bin/plugins/${PLUGIN_FOLDER}"
+DATADIR="${LBHOMEDIR}/data/plugins/${PLUGIN_FOLDER}"
 DAEMON_PATH="${BINDIR}/${PLUGINNAME}.py"
-LOGDIR="${LBHOMEDIR}/log/plugins/${PLUGINNAME}"
+LOGDIR="${LBHOMEDIR}/log/plugins/${PLUGIN_FOLDER}"
 PIDFILE="${LOGDIR}/${PLUGINNAME}.pid"
 VENV_PYTHON="${DATADIR}/venv/bin/python"
 PYTHON_BIN="${PYTHON_BIN:-/usr/bin/python3}"
@@ -28,11 +38,11 @@ is_running() {
 export_paths() {
   export LBHOMEDIR="$LBHOMEDIR"
   export LBPBINDIR="$BINDIR"
-  export LBPCONFIGDIR="$LBHOMEDIR/config/plugins/$PLUGINNAME"
+  export LBPCONFIGDIR="$LBHOMEDIR/config/plugins/$PLUGIN_FOLDER"
   export LBPDATADIR="$DATADIR"
   export LBPLOGDIR="$LOGDIR"
-  export LBPTEMPLATEDIR="$LBHOMEDIR/templates/plugins/$PLUGINNAME"
-  export LBPHTMLAUTHDIR="$LBHOMEDIR/webfrontend/htmlauth/plugins/$PLUGINNAME"
+  export LBPTEMPLATEDIR="$LBHOMEDIR/templates/plugins/$PLUGIN_FOLDER"
+  export LBPHTMLAUTHDIR="$LBHOMEDIR/webfrontend/htmlauth/plugins/$PLUGIN_FOLDER"
 }
 
 start_daemon() {

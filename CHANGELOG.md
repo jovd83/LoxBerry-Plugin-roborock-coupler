@@ -2,6 +2,15 @@
 
 All notable changes to Roborock Coupler are documented here.
 
+## 1.1.1 - 2026-06-03
+
+### Fixed
+
+- **`postinstall.sh` / `preinstall.sh`**: Read the actual installed plugin folder from positional argument `$3` and `LBHOMEDIR` from `$5` (both provided by LoxBerry's installer) instead of hardcoding `PLUGIN="roborock-coupler"`. When LoxBerry detects a name conflict it appends an MD5 suffix (e.g. `_e6a`) to the folder and plugin name; the hardcoded path caused the venv to be created under the wrong directory, leaving the auth helper unable to import the `roborock` module and `Send Code` silently failing.
+- **`daemon/daemon`**: Derives the installed plugin folder from `$(basename "$0")` at runtime (`PLUGIN_FOLDER`) while keeping the canonical Python script name (`PLUGINNAME=roborock-coupler`) separate. Previously, when the daemon file was installed as `roborock-coupler_e6a` it looked for `roborock-coupler_e6a.py` (which does not exist) and exited immediately.
+- **`index.cgi` — daemon restart**: Daemon hook path is now derived from `$lbpbindir` (the LoxBerry-provided plugin directory variable) instead of being hardcoded as `/opt/loxberry/system/daemons/plugins/roborock-coupler`. The restart no longer silently fails when the plugin is installed under a suffixed folder name.
+- **`index.cgi` — auth action form save**: "Send Code", "Verify Code", and "Refresh Devices" submissions now only persist the `roborock_email` and `roborock_region` fields, not the full settings form. Previously, clicking any of these buttons from a page rendered with stale or default values would overwrite `enabled`, `command_mode`, devices, and MQTT settings, delete the stored auth token when the email field was empty, and cause all subsequent auth helper calls to fail with "Roborock login is not verified".
+
 ## 1.1.0 - 2026-05-30
 
 ### Fixed

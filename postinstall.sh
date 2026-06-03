@@ -1,8 +1,10 @@
 #!/bin/sh
 set -u
 
-PLUGIN="roborock-coupler"
-LBHOMEDIR="${LBHOMEDIR:-$(printf '/%s/%s' opt loxberry)}"
+# $3 = actual installed plugin folder (may include LoxBerry suffix like _e6a)
+# $5 = LBHOMEDIR passed by the LoxBerry installer
+LBHOMEDIR="${5:-${LBHOMEDIR:-$(printf '/%s/%s' opt loxberry)}}"
+PLUGIN="${3:-roborock-coupler}"
 BINDIR="$LBHOMEDIR/bin/plugins/$PLUGIN"
 DATADIR="$LBHOMEDIR/data/plugins/$PLUGIN"
 LOGDIR="$LBHOMEDIR/log/plugins/$PLUGIN"

@@ -9,7 +9,7 @@ use LoxBerry::System;
 use LoxBerry::Web;
 
 my $cgi = CGI->new;
-my $version = "1.1.0";
+my $version = "1.1.1";
 my $defaultsfile = "$lbpconfigdir/default.json";
 my $persistdir = "$lbhomedir/data/system/roborock-coupler";
 my $userfile = "$persistdir/user.json";
@@ -184,7 +184,8 @@ sub write_user_file {
 }
 
 sub restart_daemon {
-    my $daemon = "/opt/loxberry/system/daemons/plugins/roborock-coupler";
+    (my $plugin_folder = $lbpbindir) =~ s{.*/}{};
+    my $daemon = "$lbhomedir/system/daemons/plugins/$plugin_folder";
     if (-x $daemon) {
         system("$daemon restart >>'$lbplogdir/daemon-restart.log' 2>&1");
     }
@@ -295,43 +296,66 @@ if ($is_state_post && !secure_eq(rc_trim(scalar $cgi->param("csrf_token") || "")
     $errormsg = "Security token expired. Reload the page and try again.";
 }
 
+my $is_auth_action = $is_state_post && (
+    defined $cgi->param("request_code")
+    || defined $cgi->param("verify_code")
+    || defined $cgi->param("refresh_devices")
+);
+
 if ($is_state_post && !$errormsg) {
-    $user->{enabled} = $cgi->param("enabled") ? JSON::PP::true : JSON::PP::false;
-    $user->{demo_mode} = $cgi->param("demo_mode") ? JSON::PP::true : JSON::PP::false;
-    $user->{integration_mode} = rc_trim(scalar $cgi->param("integration_mode") || "standalone");
-    $user->{integration_mode} = "standalone" if $user->{integration_mode} !~ /^(standalone|ha-assisted|adapter)$/;
-    $user->{poll_interval_seconds} = clamp_int(scalar $cgi->param("poll_interval_seconds"), 30, 10, 3600);
-    $user->{timeout_seconds} = clamp_int(scalar $cgi->param("timeout_seconds"), 15, 5, 120);
-
-    my $command_mode = rc_trim(scalar $cgi->param("command_mode") || "safe");
-    $command_mode = "safe" if $command_mode !~ /^(monitor-only|safe|full)$/;
-    $user->{command_mode} = $command_mode;
-
     my $email = rc_trim(scalar $cgi->param("roborock_email") || "");
     my $region = rc_trim(scalar $cgi->param("roborock_region") || "auto");
     $region = "auto" if $region !~ /^(auto|US|EU|RU|CN)$/;
     my $old_email = $cfg->{roborock}->{email} || "";
     my $old_region = $cfg->{roborock}->{region} || "auto";
-    $user->{roborock}->{email} = $email;
-    $user->{roborock}->{region} = $region;
-    delete $user->{roborock}->{password};
-    if ($email ne $old_email || $region ne $old_region) {
-        delete $user->{roborock}->{auth};
-    }
 
-    $user->{mqtt}->{use_loxberry_broker} = $cgi->param("use_loxberry_mqtt") ? JSON::PP::true : JSON::PP::false;
-    $user->{mqtt}->{register_mqtt_subscription} = $cgi->param("register_mqtt_subscription") ? JSON::PP::true : JSON::PP::false;
-    $user->{mqtt}->{host} = rc_trim(scalar $cgi->param("mqtt_host") || "localhost");
-    $user->{mqtt}->{port} = clamp_int(scalar $cgi->param("mqtt_port"), 1883, 1, 65535);
-    $user->{mqtt}->{username} = rc_trim(scalar $cgi->param("mqtt_username") || "");
-    my $mqtt_password = scalar $cgi->param("mqtt_password");
-    if (defined $mqtt_password && rc_trim($mqtt_password) ne "") {
-        $user->{mqtt}->{password} = rc_trim($mqtt_password);
-    } elsif (!exists $user->{mqtt}->{password} && exists $cfg->{mqtt}->{password}) {
-        $user->{mqtt}->{password} = $cfg->{mqtt}->{password};
+    if ($is_auth_action) {
+        # Auth actions (Send Code / Verify / Refresh Devices): only persist
+        # the email/region fields.  If the form submitted an empty email
+        # (stale page load), fall back to the saved value so auth is not
+        # accidentally wiped.
+        $email = $old_email if $email eq "";
+        $region = $old_region if $region eq "auto" && $old_region ne "auto";
+        $user->{roborock}->{email} = $email;
+        $user->{roborock}->{region} = $region;
+        delete $user->{roborock}->{password};
+        if ($email ne $old_email || $region ne $old_region) {
+            delete $user->{roborock}->{auth};
+        }
+    } else {
+        # Explicit Save: update all settings from the form.
+        $user->{enabled} = $cgi->param("enabled") ? JSON::PP::true : JSON::PP::false;
+        $user->{demo_mode} = $cgi->param("demo_mode") ? JSON::PP::true : JSON::PP::false;
+        $user->{integration_mode} = rc_trim(scalar $cgi->param("integration_mode") || "standalone");
+        $user->{integration_mode} = "standalone" if $user->{integration_mode} !~ /^(standalone|ha-assisted|adapter)$/;
+        $user->{poll_interval_seconds} = clamp_int(scalar $cgi->param("poll_interval_seconds"), 30, 10, 3600);
+        $user->{timeout_seconds} = clamp_int(scalar $cgi->param("timeout_seconds"), 15, 5, 120);
+
+        my $command_mode = rc_trim(scalar $cgi->param("command_mode") || "safe");
+        $command_mode = "safe" if $command_mode !~ /^(monitor-only|safe|full)$/;
+        $user->{command_mode} = $command_mode;
+
+        $user->{roborock}->{email} = $email;
+        $user->{roborock}->{region} = $region;
+        delete $user->{roborock}->{password};
+        if ($email ne $old_email || $region ne $old_region) {
+            delete $user->{roborock}->{auth};
+        }
+
+        $user->{mqtt}->{use_loxberry_broker} = $cgi->param("use_loxberry_mqtt") ? JSON::PP::true : JSON::PP::false;
+        $user->{mqtt}->{register_mqtt_subscription} = $cgi->param("register_mqtt_subscription") ? JSON::PP::true : JSON::PP::false;
+        $user->{mqtt}->{host} = rc_trim(scalar $cgi->param("mqtt_host") || "localhost");
+        $user->{mqtt}->{port} = clamp_int(scalar $cgi->param("mqtt_port"), 1883, 1, 65535);
+        $user->{mqtt}->{username} = rc_trim(scalar $cgi->param("mqtt_username") || "");
+        my $mqtt_password = scalar $cgi->param("mqtt_password");
+        if (defined $mqtt_password && rc_trim($mqtt_password) ne "") {
+            $user->{mqtt}->{password} = rc_trim($mqtt_password);
+        } elsif (!exists $user->{mqtt}->{password} && exists $cfg->{mqtt}->{password}) {
+            $user->{mqtt}->{password} = $cfg->{mqtt}->{password};
+        }
+        $user->{mqtt}->{topic_prefix} = sanitize_topic_prefix(scalar $cgi->param("mqtt_topic_prefix") || "roborock-coupler");
+        $user->{devices} = parse_device_table($cgi, $cfg);
     }
-    $user->{mqtt}->{topic_prefix} = sanitize_topic_prefix(scalar $cgi->param("mqtt_topic_prefix") || "roborock-coupler");
-    $user->{devices} = parse_device_table($cgi, $cfg);
 
     $errormsg = write_user_file($user);
     if (!$errormsg) {
