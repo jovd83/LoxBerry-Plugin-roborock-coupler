@@ -9,7 +9,7 @@ use LoxBerry::System;
 use LoxBerry::Web;
 
 my $cgi = CGI->new;
-my $version = "1.1.1";
+my $version = "1.1.2";
 my $defaultsfile = "$lbpconfigdir/default.json";
 my $persistdir = "$lbhomedir/data/system/roborock-coupler";
 my $userfile = "$persistdir/user.json";

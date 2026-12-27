@@ -5,7 +5,7 @@ Loxone Miniserver through the LoxBerry MQTT broker and MQTT Gateway.
 
 ![LoxBerry](https://img.shields.io/badge/LoxBerry-3.0%2B-green)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
-![Version](https://img.shields.io/badge/version-1.1.0-orange)
+![Version](https://img.shields.io/badge/version-1.1.2-orange)
 
 See [CHANGELOG.md](CHANGELOG.md) for release history.
 
@@ -34,7 +34,7 @@ and commands are model-dependent.
 
 ## Install
 
-1. Download `roborock-coupler-1.1.0.zip` from the [latest GitHub Release](https://github.com/jovd83/LoxBerry-Plugin-roborock-coupler/releases/latest).
+1. Download `roborock-coupler-1.1.2.zip` from the [latest GitHub Release](https://github.com/jovd83/LoxBerry-Plugin-roborock-coupler/releases/latest).
 2. Open the LoxBerry web UI.
 3. Go to **Plugin Management -> Plugin Install**.
 4. Upload the ZIP file.

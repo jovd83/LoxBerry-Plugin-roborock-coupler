@@ -34,7 +34,7 @@ else:
 
 
 PLUGIN_NAME = "roborock-coupler"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 TOPIC_SEGMENT_RE = re.compile(r"[^A-Za-z0-9_.-]+")
 STOP_EVENT = threading.Event()
 MAX_COMMAND_QUEUE_SIZE = 100

@@ -2,15 +2,16 @@
 
 All notable changes to Roborock Coupler are documented here.
 
-## 1.1.2 - Unreleased
-
-### Added
-
-### Changed
+## [1.1.2] - 2026-12-27
 
 ### Fixed
 
-### Removed
+- Set `SYSTEM.ARCHITECTURE=false` so LoxBerry installs the plugin without a hardware restriction. The previous `all` value was interpreted as a literal architecture and rejected hosts such as `aarch64` and `x86_64`. Thanks to [@fdaller](https://github.com/fdaller) for reporting [#1](https://github.com/jovd83/LoxBerry-Plugin-roborock-coupler/issues/1) and [@stefan01220](https://github.com/stefan01220) for confirming the fix with the LoxBerry installer in demo mode.
+- Updated the README version badge and installation filename to match the release.
+
+### Added
+
+- CI validation requiring the unrestricted architecture setting to prevent this installation regression.
 
 ## 1.1.1 - 2026-06-03
 

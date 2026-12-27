@@ -20,7 +20,7 @@ jobs:
           required = {
               'PLUGIN': ['VERSION', 'NAME', 'FOLDER', 'TITLE', 'INTERFACE'],
               'AUTHOR': ['NAME'],
-              'SYSTEM': ['LB_MINIMUM'],
+              'SYSTEM': ['LB_MINIMUM', 'ARCHITECTURE'],
           }
           errors = []
           for section, fields in required.items():
@@ -30,6 +30,10 @@ jobs:
               for field in fields:
                   if not cfg.get(section, field, fallback='').strip():
                       errors.append(f'[{section}] {field} is empty or missing')
+          # This Python plugin has no hardware restriction. LoxBerry treats
+          # "all" as a literal architecture and refuses aarch64/x86_64 hosts.
+          if cfg.get('SYSTEM', 'ARCHITECTURE', fallback='').strip().lower() != 'false':
+              errors.append('[SYSTEM] ARCHITECTURE must be false (unrestricted)')
           if errors:
               print('\n'.join(errors))
               sys.exit(1)
