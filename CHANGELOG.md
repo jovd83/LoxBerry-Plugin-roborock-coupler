@@ -2,6 +2,16 @@
 
 All notable changes to Roborock Coupler are documented here.
 
+## [1.1.3] - Unreleased
+
+### Added
+
+### Changed
+
+### Fixed
+
+### Removed
+
 ## [1.1.2] - 2026-12-27
 
 ### Fixed
